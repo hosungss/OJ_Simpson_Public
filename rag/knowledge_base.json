@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "ontology_iri": "http://OJS.trial",
+  "documents": [
+    {
+      "id": "pipeline_overview",
+      "stage": 0,
+      "kind": "overview",
+      "title": "O.J. Simpson 온톨로지 1~5단계 전체 흐름",
+      "content": "1단계에서 온톨로지 IRI와 네임스페이스를 만들고, 2단계에서 TBox 클래스와 속성을 설계한다. 3단계에서는 ABox 개체와 직접 관찰·입력한 사실을 주입한다. 4단계에서는 SWRL 규칙 R1과 R4를 선언한다. 5단계에서는 HermiT 및 Pellet 추론기를 실행해 대칭 관계, 추이 관계, 용의자 관계, 합리적 의심 값을 검증한다.",
+      "answer": "전체 파이프라인은 온톨로지 생성 → TBox 설계 → ABox 사실 입력 → SWRL 규칙 선언 → 추론 및 검증 순서입니다. NS-PdM으로 확장할 때도 설비 스키마, 센서·정비 이력, 진단 규칙, 추론 결과를 같은 층으로 분리할 수 있습니다.",
+      "keywords": ["전체", "흐름", "파이프라인", "1단계", "2단계", "3단계", "4단계", "5단계", "NS-PdM"],
+      "source": "work/oj_tbox_classes.py"
+    },
+    {
+      "id": "stage1_ontology_setup",
+      "stage": 1,
+      "kind": "ontology_setup",
+      "title": "1단계 온톨로지 생성과 IRI",
+      "content": "onto_iri는 http://OJS.trial이며 get_ontology(onto_iri)로 온톨로지 객체 onto를 생성한다. 이후 with onto: 블록에서 선언되는 클래스, 속성, 개체와 SWRL 규칙은 이 온톨로지 네임스페이스에 속한다.",
+      "answer": "온톨로지의 기준 IRI는 http://OJS.trial입니다. get_ontology()로 생성한 onto 컨텍스트 안에 모든 TBox, ABox, SWRL 요소를 등록합니다.",
+      "keywords": ["onto_iri", "get_ontology", "IRI", "URI", "namespace", "네임스페이스", "OJS.trial"],
+      "source": "work/oj_tbox_classes.py:24-28"
+    },
+    {
+      "id": "stage2_class_hierarchy",
+      "stage": 2,
+      "kind": "tbox_class",
+      "title": "2단계 TBox 클래스 계층",
+      "content": "Person은 사람 클래스의 최상위 클래스다. Defendant, Victim, Detective는 Person을 상속한다. Evidence와 LegalCase는 Person의 하위 클래스가 아니라 Thing을 직접 상속하는 독립 클래스다.",
+      "answer": "Person 아래에는 Defendant(피고인), Victim(피해자), Detective(형사)가 있습니다. Evidence(증거)와 LegalCase(법적 사건)는 Person과 독립된 최상위 개념입니다.",
+      "keywords": ["Person", "Defendant", "Victim", "Detective", "Evidence", "LegalCase", "피고인", "피해자", "형사", "증거", "재판", "상속", "클래스 계층"],
+      "source": "work/oj_tbox_classes.py:28-50"
+    },
+    {
+      "id": "stage2_married_to",
+      "stage": 2,
+      "kind": "tbox_object_property",
+      "title": "2단계 marriedTo 대칭 객체 속성",
+      "content": "marriedTo는 Person에서 Person으로 연결되는 ObjectProperty이며 SymmetricProperty다. 따라서 A marriedTo B가 성립하면 B marriedTo A도 성립한다.",
+      "answer": "marriedTo는 대칭 속성입니다. OJ_Simpson → Nicole_Brown만 직접 입력해도 Nicole_Brown → OJ_Simpson 관계가 반대 방향으로 성립합니다.",
+      "keywords": ["marriedTo", "SymmetricProperty", "대칭", "결혼", "혼인", "배우자", "부부", "역방향"],
+      "source": "work/oj_tbox_classes.py:53-57"
+    },
+    {
+      "id": "stage2_preceded_by",
+      "stage": 2,
+      "kind": "tbox_object_property",
+      "title": "2단계 precededBy 추이 객체 속성",
+      "content": "precededBy는 LegalCase에서 LegalCase로 연결되는 ObjectProperty이며 TransitiveProperty다. A precededBy B이고 B precededBy C이면 A precededBy C를 추론할 수 있다.",
+      "answer": "precededBy는 추이 속성입니다. Criminal_Trial → LA_Riots와 LA_Riots → Rodney_King이 있으면 Criminal_Trial → Rodney_King도 자동으로 성립합니다.",
+      "keywords": ["precededBy", "TransitiveProperty", "추이", "선행", "순서", "연쇄", "Criminal_Trial", "LA_Riots", "Rodney_King"],
+      "source": "work/oj_tbox_classes.py:60-64"
+    },
+    {
+      "id": "stage2_supporting_object_properties",
+      "stage": 2,
+      "kind": "tbox_object_property",
+      "title": "2단계 foundBy와 isSuspectIn 객체 속성",
+      "content": "foundBy는 Evidence를 발견한 Detective를 연결하며 domain은 Evidence, range는 Detective다. isSuspectIn은 Person이 어떤 LegalCase의 용의자인지를 연결하며 domain은 Person, range는 LegalCase다.",
+      "answer": "foundBy는 증거와 발견 형사를 연결하고, isSuspectIn은 사람과 그 사람이 용의자로 분류된 사건을 연결합니다.",
+      "keywords": ["foundBy", "isSuspectIn", "발견", "형사", "용의자", "domain", "range", "객체 속성"],
+      "source": "work/oj_tbox_classes.py:67-78"
+    },
+    {
+      "id": "stage2_data_properties",
+      "stage": 2,
+      "kind": "tbox_data_property",
+      "title": "2단계 데이터 속성 설계",
+      "content": "hasBloodAtScene은 Person의 현장 혈흔 여부를 bool로 저장한다. hasContamination은 Evidence의 오염 수준을 str로 저장한다. hasPerjury는 Detective의 위증 여부를 bool로 저장한다. hasReasonableDoubt는 LegalCase의 합리적 의심 수준을 str로 저장한다.",
+      "answer": "데이터 속성은 hasBloodAtScene(bool), hasContamination(str), hasPerjury(bool), hasReasonableDoubt(str) 네 가지입니다. 각각 사람, 증거, 형사, 법적 사건의 리터럴 값을 담습니다.",
+      "keywords": ["DataProperty", "hasBloodAtScene", "hasContamination", "hasPerjury", "hasReasonableDoubt", "bool", "str", "혈흔", "오염", "위증", "합리적 의심"],
+      "source": "work/oj_tbox_classes.py:81-106"
+    },
+    {
+      "id": "stage3_individuals",
+      "stage": 3,
+      "kind": "abox_individual",
+      "title": "3단계 ABox 사건 개체 생성",
+      "content": "OJ_Simpson은 Defendant, Nicole_Brown은 Victim, Mark_Fuhrman은 Detective, Bloody_Gloves는 Evidence의 개체다. Criminal_Trial, LA_Riots, Rodney_King, Murder_1994는 LegalCase 개체로 생성했다.",
+      "answer": "ABox에는 사람 3명, 증거 1개, 법적 사건 4개가 생성됩니다. 각 개체는 TBox에서 정의한 클래스의 실제 사례입니다.",
+      "keywords": ["ABox", "individual", "인스턴스", "개체", "OJ_Simpson", "Nicole_Brown", "Mark_Fuhrman", "Bloody_Gloves", "Criminal_Trial", "LA_Riots", "Rodney_King", "Murder_1994"],
+      "source": "work/oj_tbox_classes.py:130-141"
+    },
+    {
+      "id": "stage3_asserted_facts",
+      "stage": 3,
+      "kind": "abox_asserted_fact",
+      "title": "3단계 직접 입력한 ABox 사실",
+      "content": "OJ_Simpson.hasBloodAtScene=True와 OJ_Simpson.marriedTo=Nicole_Brown을 직접 입력한다. Nicole_Brown 쪽 배우자 값은 직접 입력하지 않는다. Criminal_Trial precededBy LA_Riots, LA_Riots precededBy Rodney_King을 입력한다. Bloody_Gloves.hasContamination=HIGH, Bloody_Gloves.foundBy=Mark_Fuhrman, Mark_Fuhrman.hasPerjury=True를 입력한다.",
+      "answer": "직접 입력된 사실에는 OJ의 현장 혈흔, OJ에서 Nicole로 향하는 혼인 관계, 두 개의 사건 선행 관계, 장갑의 HIGH 오염, 발견 형사 Mark_Fuhrman, 그의 위증 여부가 포함됩니다. 역방향 혼인과 건너뛴 선행 관계는 직접 입력하지 않습니다.",
+      "keywords": ["명시 사실", "asserted", "직접 입력", "초기 관계", "HIGH", "True", "현장 혈흔", "배우자", "장갑", "위증"],
+      "source": "work/oj_tbox_classes.py:143-153"
+    },
+    {
+      "id": "stage4_rule_r1",
+      "stage": 4,
+      "kind": "swrl_rule",
+      "title": "4단계 SWRL R1 용의자 규칙",
+      "content": "R1은 Defendant(?p), hasBloodAtScene(?p, true) -> isSuspectIn(?p, Murder_1994)이다. 즉 피고인이면서 현장 혈흔이 확인된 사람을 Murder_1994 사건의 용의자로 추론한다.",
+      "answer": "R1의 전제는 ‘Defendant이며 hasBloodAtScene=True’이고, 결론은 ‘Murder_1994의 isSuspectIn 관계’입니다. OJ_Simpson이 두 전제를 만족하므로 용의자 관계가 생성됩니다.",
+      "keywords": ["R1", "SWRL", "Imp", "용의자 규칙", "Defendant", "hasBloodAtScene", "isSuspectIn", "Murder_1994", "전제", "결론"],
+      "source": "work/oj_tbox_classes.py:168-173"
+    },
+    {
+      "id": "stage4_rule_r4",
+      "stage": 4,
+      "kind": "swrl_rule",
+      "title": "4단계 SWRL R4 합리적 의심 규칙",
+      "content": "R4는 Evidence(?e), hasContamination(?e, HIGH), foundBy(?e, ?d), Detective(?d), hasPerjury(?d, true) -> hasReasonableDoubt(Criminal_Trial, SIGNIFICANT)이다. 오염도가 HIGH인 증거를 발견한 형사가 위증한 경우 형사 재판에 SIGNIFICANT 수준의 합리적 의심을 부여한다.",
+      "answer": "Bloody_Gloves의 오염도가 HIGH이고 발견자인 Mark_Fuhrman이 Detective이며 hasPerjury=True이므로 R4의 모든 전제가 충족됩니다. 따라서 Criminal_Trial.hasReasonableDoubt='SIGNIFICANT'가 결론입니다.",
+      "keywords": ["R4", "SWRL", "합리적 의심", "오염", "HIGH", "foundBy", "hasPerjury", "SIGNIFICANT", "Criminal_Trial", "전제", "결론"],
+      "source": "work/oj_tbox_classes.py:175-180"
+    },
+    {
+      "id": "stage5_reasoner_execution",
+      "stage": 5,
+      "kind": "reasoner",
+      "title": "5단계 HermiT 추론기 실행",
+      "content": "with onto: 안에서 sync_reasoner_hermit(infer_property_values=True, debug=0)을 호출한다. infer_property_values=True는 추론된 객체 속성값을 파이썬 인터페이스에서 확인하기 위해 사용한다.",
+      "answer": "5단계에서는 HermiT를 실행해 객체 속성 추론을 온톨로지에 반영합니다. 그 후 각 대상 목록에 기대한 개체가 포함되는지 membership 검사로 검증합니다.",
+      "keywords": ["HermiT", "sync_reasoner_hermit", "infer_property_values", "reasoner", "추론 엔진", "추론기", "membership", "검증"],
+      "source": "work/oj_tbox_classes.py:233-267"
+    },
+    {
+      "id": "stage5_inferred_results",
+      "stage": 5,
+      "kind": "inferred_fact",
+      "title": "5단계 자동 생성된 네 가지 지식",
+      "content": "추론 후 Nicole_Brown.marriedTo에는 OJ_Simpson이 있고, Criminal_Trial.precededBy에는 LA_Riots와 Rodney_King이 있다. OJ_Simpson.isSuspectIn에는 Murder_1994가 있고, Criminal_Trial.hasReasonableDoubt에는 SIGNIFICANT가 있다. 네 검증은 모두 True다.",
+      "answer": "검증 결과는 네 항목 모두 True입니다: Nicole의 배우자 OJ, Criminal_Trial에서 Rodney_King까지의 추이 관계, OJ의 Murder_1994 용의자 관계, Criminal_Trial의 SIGNIFICANT 합리적 의심입니다.",
+      "keywords": ["추론 결과", "자동 생성", "True", "Nicole_Brown.marriedTo", "Criminal_Trial.precededBy", "OJ_Simpson.isSuspectIn", "Criminal_Trial.hasReasonableDoubt"],
+      "source": "work/oj_tbox_classes.py:242-287"
+    },
+    {
+      "id": "stage5_pellet_data_values",
+      "stage": 5,
+      "kind": "reasoner_constraint",
+      "title": "5단계 HermiT와 Pellet의 역할 분리",
+      "content": "Owlready2의 HermiT 인터페이스는 추론된 객체 속성값을 가져오지만 추론된 데이터 속성값은 파이썬으로 구체화하지 못한다. 그래서 1~3번은 HermiT 직후 검증하고, 문자열 데이터 속성인 R4 결과는 sync_reasoner_pellet(infer_data_property_values=True)로 구체화한다.",
+      "answer": "R4가 Pellet을 추가로 사용하는 이유는 hasReasonableDoubt가 문자열 데이터 속성이기 때문입니다. 규칙 자체는 R4이고, 파이썬에서 SIGNIFICANT 값을 회수하는 구체화 단계만 Pellet이 담당합니다.",
+      "keywords": ["Pellet", "sync_reasoner_pellet", "infer_data_property_values", "DataProperty", "문자열", "구체화", "HermiT 한계", "R4"],
+      "source": "work/oj_tbox_classes.py:269-287"
+    },
+    {
+      "id": "asserted_vs_inferred",
+      "stage": 0,
+      "kind": "provenance",
+      "title": "명시 사실과 추론 사실의 구분",
+      "content": "명시 사실은 개발자가 ABox에 직접 입력한 값이다. 추론 사실은 TBox 속성 특성이나 SWRL 규칙을 적용해 reasoner가 도출한 값이다. OJ_Simpson marriedTo Nicole_Brown은 명시 사실이고 역방향 관계는 대칭성에 의한 지식이다. 두 개의 직접 선행 관계로부터 Criminal_Trial precededBy Rodney_King이 추론된다. isSuspectIn과 hasReasonableDoubt도 SWRL 규칙의 결론이다.",
+      "answer": "명시 사실은 ABox에 개발자가 직접 입력한 값이고, 추론 사실은 TBox 속성 특성이나 SWRL 규칙을 reasoner가 적용해 도출한 값입니다. 이 구분은 NS-PdM에서 센서 관측값과 고장 진단 결과를 혼동하지 않게 하는 핵심 provenance 설계입니다.",
+      "keywords": ["명시", "추론", "asserted", "inferred", "provenance", "근거", "출처", "관측값", "진단 결과"],
+      "source": "work/oj_tbox_classes.py"
+    }
+  ]
+}
